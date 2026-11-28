@@ -66,6 +66,22 @@ class NormalizeMdxTests(unittest.TestCase):
 
 
 class DescriptionExtractionTests(unittest.TestCase):
+    def test_build_frontmatter_keeps_identifiers_with_underscores(self):
+        # Underscores carry identifiers (option_index, FreeU_V2, audio_encoders);
+        # stripping them produced "optionindex" / "extra_modelpathsyaml" in the
+        # published meta descriptions.
+        fm = sc.build_frontmatter(
+            "TypeSafeJevChoice",
+            "Use `option_index` to switch on the position of the chosen option.",
+        )
+        self.assertIn("option_index", fm)
+        self.assertNotIn("optionindex", fm)
+        fm = sc.build_frontmatter(
+            "CLIPVisionLoader",
+            "Detects models in the ComfyUI/models/clip_vision folder.",
+        )
+        self.assertIn("clip_vision", fm)
+
     def test_skips_image_and_table_lines(self):
         content = "![img](x.png)\n\n| A | B |\n|---|---|\n\nThis is the first sentence. Second sentence."
         desc = sc.get_description_from_content(content)

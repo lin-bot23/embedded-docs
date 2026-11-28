@@ -1227,8 +1227,11 @@ def build_frontmatter(node_name: str, description: str, label: Optional[str] = N
     if not seo_desc:
         seo_desc = f"Complete documentation for the {node_name} node in ComfyUI. Learn its inputs, outputs, parameters and usage."
     # Keep meta descriptions within the docs-repo guideline (40-160 chars);
-    # strip markdown/backticks noise
-    seo_desc = re.sub(r"[`*_#>]", "", seo_desc)
+    # strip markdown/backticks noise. Underscores are NOT noise: they carry
+    # identifiers such as `option_index`, `FreeU_V2`, `audio_encoders` and
+    # `extra_model_paths.yaml`, and dropping them produced descriptions like
+    # "optionindex" and "extra_modelpathsyaml" in search results.
+    seo_desc = re.sub(r"[`*#>]", "", seo_desc)
     seo_desc = seo_desc[:MAX_DESCRIPTION_CHARS]
     seo_desc_escaped = _escape_frontmatter_description(seo_desc)
     display_name = (label or "").strip() or node_name
